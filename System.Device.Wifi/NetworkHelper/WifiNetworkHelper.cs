@@ -331,10 +331,10 @@ namespace nanoFramework.Networking
                     {
                         if (ni.NetworkInterfaceType == NetworkInterfaceType.Wireless80211)
                         {
-                            Wireless80211Configuration wc = Wireless80211Configuration.GetAllWireless80211Configurations()[ni.SpecificConfigId];
+                            Wireless80211Configuration wc = GetStoredWifiConfiguration(ni);
 
                             // Let's make sure this configuration is saved
-                            if (wc.Ssid == _ssid)
+                            if (wc != null && wc.Ssid == _ssid)
                             {
                                 isAlreadyConnected = true;
 
@@ -434,13 +434,31 @@ namespace nanoFramework.Networking
 
         private static void StoreWifiConfiguration(NetworkInterface ni)
         {
-            Wireless80211Configuration wc = Wireless80211Configuration.GetAllWireless80211Configurations()[ni.SpecificConfigId];
+            // A device with no stored Wi-Fi configuration (e.g. after a mass erase) has none to update, so create one
+            Wireless80211Configuration wc = GetStoredWifiConfiguration(ni) ?? new Wireless80211Configuration(ni.SpecificConfigId);
 
             // Let's make sure this configuration is saved
             wc.Ssid = _ssid;
             wc.Password = _password;
 
             wc.SaveConfiguration();
+        }
+
+        /// <summary>
+        /// Gets the stored Wi-Fi configuration for a network interface.
+        /// </summary>
+        /// <param name="ni">The wireless network interface.</param>
+        /// <returns>The stored configuration, or <see langword="null"/> if the device has none for this interface.</returns>
+        private static Wireless80211Configuration GetStoredWifiConfiguration(NetworkInterface ni)
+        {
+            Wireless80211Configuration[] configurations = Wireless80211Configuration.GetAllWireless80211Configurations();
+
+            if (ni.SpecificConfigId < configurations.Length)
+            {
+                return configurations[ni.SpecificConfigId];
+            }
+
+            return null;
         }
 
         private static void WifiAvailableNetworksChanged(WifiAdapter sender, object e)
@@ -549,9 +567,9 @@ namespace nanoFramework.Networking
             {
                 if (ni.NetworkInterfaceType == NetworkInterfaceType.Wireless80211)
                 {
-                    Wireless80211Configuration wc = Wireless80211Configuration.GetAllWireless80211Configurations()[ni.SpecificConfigId];
+                    Wireless80211Configuration wc = GetStoredWifiConfiguration(ni);
 
-                    if (wc.Ssid == _ssid)
+                    if (wc != null && wc.Ssid == _ssid)
                     {
                         return false;
                     }
