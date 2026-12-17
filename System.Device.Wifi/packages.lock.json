@@ -34,15 +34,15 @@
       },
       "nanoFramework.System.IO.Streams": {
         "type": "Direct",
-        "requested": "[2.0.0-preview.35, 2.0.0-preview.35]",
-        "resolved": "2.0.0-preview.35",
-        "contentHash": "9kmGHGRcD5L1bg3L308/d3585MaG3dvMSGHhGUPS6MRlyq9Tx8yj/LxjLcFgi08ExfrguwGGdizpDCdGE16Vpw=="
+        "requested": "[2.0.0-preview.36, 2.0.0-preview.36]",
+        "resolved": "2.0.0-preview.36",
+        "contentHash": "DXvpsgtQ4WG4zrLeNLZuo45gNtbQj3zKcByLjleBC1M4dWjuneF/iffd0XPQ5wQtPzjmtJJ0roZGjfm8eBAVvQ=="
       },
       "nanoFramework.System.Net": {
         "type": "Direct",
-        "requested": "[2.0.0-preview.65, 2.0.0-preview.65]",
-        "resolved": "2.0.0-preview.65",
-        "contentHash": "DeHpThtsjZHJ0B57IhuUrE5VNWPjCpHGNUEphmnxPDmcPOgSU6L8npuNvCbI+T9fovLOYN6moZ2mj08A/pEcwQ=="
+        "requested": "[2.0.0-preview.66, 2.0.0-preview.66]",
+        "resolved": "2.0.0-preview.66",
+        "contentHash": "5XSa7fbUPmFPznTKnOeo7fv+z7dlo0bikfe5SHo/KfORlUp+0HOJ9hneanCwznp4YKFRwijoQOFwh6EYdXxTFQ=="
       },
       "nanoFramework.System.Text": {
         "type": "Direct",
