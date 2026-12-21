@@ -141,8 +141,8 @@ namespace nanoFramework.Networking
         public static WifiAdapter WifiAdapter { get => _wifi; }
 
         /// <summary>
-        /// This method will connect the network with DHCP enabled, for your SSID and try to connect to it with the credentials you've passed. This will save as well
-        /// the configuration of your network.
+        /// This method will connect the network with DHCP enabled, for your SSID and try to connect to it with the credentials you've passed. The SSID and password are saved
+        /// only if the device already has a Wi-Fi configuration stored for this interface; otherwise nothing is saved and the connection still goes ahead.
         /// This method is retryable and can be called multiple times after a previous call times out or fails.
         /// </summary>
         /// <param name="ssid">The SSID of the network you are trying to connect to.</param>
@@ -170,8 +170,8 @@ namespace nanoFramework.Networking
                 token);
 
         /// <summary>
-        /// This method will connect the network with the static IP address you are providing, for your SSID and try to connect to it with the credentials you've passed. This will save as well
-        /// the configuration of your network.
+        /// This method will connect the network with the static IP address you are providing, for your SSID and try to connect to it with the credentials you've passed. The SSID and password are saved
+        /// only if the device already has a Wi-Fi configuration stored for this interface; otherwise nothing is saved and the connection still goes ahead.
         /// This method is retryable and can be called multiple times after a previous call times out or fails.
         /// </summary>
         /// <param name="ssid">The SSID you are trying to connect to.</param>
@@ -201,8 +201,8 @@ namespace nanoFramework.Networking
                 token);
 
         /// <summary>
-        /// This method will scan and connect the network with DHCP enabled, for your SSID and try to connect to it with the credentials you've passed. This will save as well
-        /// the configuration of your network. 
+        /// This method will scan and connect the network with DHCP enabled, for your SSID and try to connect to it with the credentials you've passed. The SSID and password are saved
+        /// only if the device already has a Wi-Fi configuration stored for this interface; otherwise nothing is saved and the connection still goes ahead. 
         /// This method is retryable and can be called multiple times after a previous call times out or fails.
         /// </summary>
         /// <param name="ssid">The SSID you are trying to connect to.</param>
@@ -331,10 +331,10 @@ namespace nanoFramework.Networking
                     {
                         if (ni.NetworkInterfaceType == NetworkInterfaceType.Wireless80211)
                         {
-                            Wireless80211Configuration wc = Wireless80211Configuration.GetAllWireless80211Configurations()[ni.SpecificConfigId];
+                            Wireless80211Configuration wc = GetStoredWifiConfiguration(ni);
 
                             // Let's make sure this configuration is saved
-                            if (wc.Ssid == _ssid)
+                            if (wc != null && wc.Ssid == _ssid)
                             {
                                 isAlreadyConnected = true;
 
@@ -434,13 +434,38 @@ namespace nanoFramework.Networking
 
         private static void StoreWifiConfiguration(NetworkInterface ni)
         {
-            Wireless80211Configuration wc = Wireless80211Configuration.GetAllWireless80211Configurations()[ni.SpecificConfigId];
+            Wireless80211Configuration wc = GetStoredWifiConfiguration(ni);
+
+            // No stored profile for this interface (e.g. after a mass erase) is a valid state: there is nothing to update
+            if (wc == null)
+            {
+                return;
+            }
 
             // Let's make sure this configuration is saved
             wc.Ssid = _ssid;
             wc.Password = _password;
 
             wc.SaveConfiguration();
+        }
+
+        /// <summary>
+        /// Gets the stored Wi-Fi configuration for a network interface.
+        /// </summary>
+        /// <param name="ni">The wireless network interface.</param>
+        /// <returns>The stored configuration whose Id matches the interface's SpecificConfigId, or <see langword="null"/> if the device has none.</returns>
+        private static Wireless80211Configuration GetStoredWifiConfiguration(NetworkInterface ni)
+        {
+            // SpecificConfigId is the Id of the associated configuration, not an index into the array
+            foreach (Wireless80211Configuration configuration in Wireless80211Configuration.GetAllWireless80211Configurations())
+            {
+                if (configuration.Id == ni.SpecificConfigId)
+                {
+                    return configuration;
+                }
+            }
+
+            return null;
         }
 
         private static void WifiAvailableNetworksChanged(WifiAdapter sender, object e)
@@ -549,9 +574,9 @@ namespace nanoFramework.Networking
             {
                 if (ni.NetworkInterfaceType == NetworkInterfaceType.Wireless80211)
                 {
-                    Wireless80211Configuration wc = Wireless80211Configuration.GetAllWireless80211Configurations()[ni.SpecificConfigId];
+                    Wireless80211Configuration wc = GetStoredWifiConfiguration(ni);
 
-                    if (wc.Ssid == _ssid)
+                    if (wc != null && wc.Ssid == _ssid)
                     {
                         return false;
                     }
